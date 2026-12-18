@@ -1,0 +1,15 @@
+{
+  "name": "Pulse by IVYHUTS",
+  "colors": {
+    "background": "#24112E",
+    "backgroundGlow": "#4E2668",
+    "surface": "#331942",
+    "border": "#8A6E35",
+    "accent": "#E5B84B",
+    "accentHover": "#C99D36",
+    "textOnAccent": "#1F1028",
+    "textPrimary": "#FFFFFF",
+    "textSecondary": "#C7B8D1",
+    "decorative": "#785D32"
+  }
+}
