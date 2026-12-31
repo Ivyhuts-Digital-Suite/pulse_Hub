@@ -167,38 +167,72 @@
 
     /* Intro video showcase */
     .showcase {
-      display: grid;
-      grid-template-columns: 1fr minmax(0, 360px);
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 36px;
-      max-width: 896px;
-      margin: 56px auto 0;
-      padding: 28px;
-      background: var(--surface);
+      gap: 32px;
+      max-width: 1080px;
+      margin: 64px auto 0;
+      padding: 44px 40px 48px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(229, 184, 75, .08), transparent 50%),
+        var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: 0 0 48px -16px rgba(229, 184, 75, .28);
+      border-radius: 24px;
+      box-shadow: 0 0 60px -18px rgba(229, 184, 75, .3);
+      text-align: center;
+    }
+
+    .kicker {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 650;
+      letter-spacing: .2em;
+      text-transform: uppercase;
     }
 
     .showcase-copy h2 {
-      margin: 0 0 10px;
-      font-size: clamp(24px, 3vw, 30px);
-      font-weight: 650;
-      letter-spacing: -0.01em;
+      margin: 0;
+      font-size: clamp(28px, 3.4vw, 38px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
     }
 
-    .showcase-copy p {
-      margin: 0;
-      color: var(--text-secondary);
-      font-size: 16px;
+    /* Video stage: spotlight + framed player.
+       Width: up to 780px, but never taller than 85% of the window (video is 4:5). */
+    .video-stage {
+      position: relative;
+      width: min(100%, 780px, calc(85vh * 4 / 5));
+    }
+
+    .video-stage::before {
+      content: "";
+      position: absolute;
+      inset: -28px;
+      z-index: 0;
+      border-radius: 40px;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(78, 38, 104, .95), transparent 62%),
+        radial-gradient(circle at 70% 85%, rgba(229, 184, 75, .2), transparent 55%);
+      filter: blur(24px);
+      pointer-events: none;
     }
 
     .video-frame {
+      position: relative;
+      z-index: 1;
       width: 100%;
       aspect-ratio: 4 / 5; /* video is 1080×1350 */
-      border-radius: 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(229, 184, 75, .3);
       overflow: hidden;
-      background: #000;
+      background: #12081a;
+      box-shadow:
+        0 30px 60px -30px rgba(0, 0, 0, .8),
+        inset 0 1px 0 rgba(255, 255, 255, .06);
     }
 
     .video-frame video {
@@ -206,6 +240,231 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
+      cursor: pointer;
+    }
+
+    .video-frame:not(.enhanced) video { cursor: auto; }
+
+    .pill {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border: 1px solid rgba(229, 184, 75, .4);
+      border-radius: 999px;
+      background: rgba(36, 17, 46, .6);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .pill .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: pulse-dot 1.8s ease-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%   { box-shadow: 0 0 0 0 rgba(229, 184, 75, .65); }
+      70%  { box-shadow: 0 0 0 8px rgba(229, 184, 75, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(229, 184, 75, 0); }
+    }
+
+    /* Custom controls (shown only once JS enhances the player) */
+    .vctrl {
+      position: absolute;
+      bottom: 16px;
+      z-index: 2;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 40px;
+      min-width: 40px;
+      padding: 0 12px;
+      border: 1px solid rgba(229, 184, 75, .45);
+      border-radius: 999px;
+      background: rgba(36, 17, 46, .6);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1;
+      cursor: pointer;
+      transition: background-color .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease), opacity .35s var(--ease);
+    }
+
+    .vctrl svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .vctrl:hover {
+      background: rgba(36, 17, 46, .85);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .vctrl:focus-visible {
+      outline: 2px solid var(--text-primary);
+      outline-offset: 2px;
+    }
+
+    .vctrl-play { left: 16px; padding: 0; }
+    .vctrl-mute { right: 16px; }
+
+    .enhanced .vctrl { display: inline-flex; }
+
+    .vctrl .when-on, .vctrl .when-off { display: none; }
+    .vctrl[aria-pressed="true"] .when-on,
+    .vctrl[aria-pressed="false"] .when-off { display: inline-flex; align-items: center; gap: 8px; }
+
+    .progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      display: none;
+      height: 10px; /* generous hit area, thin visible bar */
+      cursor: pointer;
+    }
+
+    .enhanced .progress { display: block; }
+
+    .progress::before,
+    .progress-fill {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 3px;
+    }
+
+    .progress::before { background: rgba(229, 184, 75, .18); }
+
+    .progress-fill {
+      background: linear-gradient(90deg, var(--accent-hover), var(--accent));
+      box-shadow: 0 0 10px rgba(229, 184, 75, .6);
+      transform-origin: left center;
+      transform: scaleX(0);
+    }
+
+    .progress:hover::before,
+    .progress:hover .progress-fill { height: 5px; }
+
+    /* Fullscreen button (top-right, opposite the badge) */
+    .vctrl-fs { top: 14px; right: 14px; bottom: auto; padding: 0; }
+
+    /* Time readout, next to play/pause */
+    .time {
+      position: absolute;
+      left: 64px;
+      bottom: 20px;
+      z-index: 2;
+      display: none;
+      align-items: center;
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid rgba(229, 184, 75, .25);
+      border-radius: 999px;
+      background: rgba(36, 17, 46, .6);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: .02em;
+      pointer-events: none;
+    }
+
+    .enhanced .time { display: inline-flex; }
+
+    /* Auto-hiding controls while playing (progress bar stays) */
+    .enhanced .pill,
+    .enhanced .time { transition: opacity .35s var(--ease); }
+
+    .enhanced.idle .vctrl,
+    .enhanced.idle .pill,
+    .enhanced.idle .time {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .enhanced.idle video { cursor: none; }
+
+    /* Sound hint: one soft gold pulse on the Unmute pill */
+    .vctrl-mute.hint { animation: sound-hint 1.4s ease-out 1; }
+
+    @keyframes sound-hint {
+      0%   { box-shadow: 0 0 0 0 rgba(229, 184, 75, .6); border-color: var(--accent); }
+      70%  { box-shadow: 0 0 0 14px rgba(229, 184, 75, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(229, 184, 75, 0); }
+    }
+
+    /* Loading shimmer until the first frame is ready */
+    .enhanced::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(110deg,
+        transparent 30%, rgba(229, 184, 75, .08) 42%, rgba(229, 184, 75, .16) 50%,
+        rgba(229, 184, 75, .08) 58%, transparent 70%);
+      background-size: 250% 100%;
+      animation: shimmer 1.6s linear infinite;
+      transition: opacity .5s var(--ease);
+      pointer-events: none;
+    }
+
+    .enhanced.ready::after { opacity: 0; animation: none; }
+
+    @keyframes shimmer {
+      from { background-position: 125% 0; }
+      to   { background-position: -125% 0; }
+    }
+
+    /* Fullscreen frame */
+    .video-frame:fullscreen {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      border: 0;
+      border-radius: 0;
+      background: #000;
+    }
+
+    .video-frame:-webkit-full-screen {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      border: 0;
+      border-radius: 0;
+      background: #000;
+    }
+
+    /* Reveal on scroll (class added by JS, so the section shows without JS) */
+    .showcase.reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity .8s var(--ease), transform .8s var(--ease);
+    }
+
+    .showcase.reveal.is-visible {
+      opacity: 1;
+      transform: none;
     }
 
     .sr-only {
@@ -281,15 +540,13 @@
       .grid { grid-template-columns: 1fr; max-width: 480px; margin: 0 auto; }
 
       .showcase {
-        grid-template-columns: 1fr;
         gap: 24px;
         max-width: 480px;
         margin-top: 40px;
-        padding: 20px;
-        text-align: center;
+        padding: 28px 20px;
       }
 
-      .video-frame { max-width: 360px; margin: 0 auto; }
+      .video-stage::before { inset: -14px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -350,15 +607,43 @@
 
     <section class="showcase" aria-labelledby="intro-heading">
       <div class="showcase-copy">
+        <span class="kicker">Product tour</span>
         <h2 id="intro-heading">See Pulse in action</h2>
-        <p>A quick tour of how Pulse Grow, Pulse Track and Pulse Save work together for your hospital.</p>
       </div>
-      <div class="video-frame">
-        <video controls playsinline preload="metadata" width="1080" height="1350" aria-label="Pulse intro video">
-          <source src="assets/PulseHubIntroVedio.mp4#t=0.1" type="video/mp4" />
-          Your browser can't play this video.
-          <a href="assets/PulseHubIntroVedio.mp4">Download the Pulse intro video</a> instead.
-        </video>
+
+      <div class="video-stage">
+        <div class="video-frame" id="intro-frame">
+          <span class="pill" aria-hidden="true"><span class="dot"></span>Live preview · 1:46</span>
+
+          <video id="intro-video" controls autoplay muted loop playsinline preload="auto"
+                 width="1080" height="1350" aria-label="Pulse intro video">
+            <source src="assets/PulseHubIntroVedio.mp4" type="video/mp4" />
+            Your browser can't play this video.
+            <a href="assets/PulseHubIntroVedio.mp4">Download the Pulse intro video</a> instead.
+          </video>
+
+          <button type="button" class="vctrl vctrl-play" id="intro-play" aria-pressed="true" aria-label="Pause video">
+            <span class="when-on"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></span>
+            <span class="when-off"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.2-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></span>
+          </button>
+
+          <span class="time" id="intro-time" aria-hidden="true">0:00 / 1:46</span>
+
+          <button type="button" class="vctrl vctrl-fs" id="intro-fs" aria-pressed="false" aria-label="Full screen">
+            <span class="when-off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+            <span class="when-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></span>
+          </button>
+
+          <button type="button" class="vctrl vctrl-mute" id="intro-mute" aria-pressed="false" aria-label="Unmute video">
+            <span class="when-off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg>Unmute</span>
+            <span class="when-on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>Mute</span>
+          </button>
+
+          <div class="progress" id="intro-progress" role="slider" tabindex="0"
+               aria-label="Seek video" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <span class="progress-fill" id="intro-progress-fill"></span>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -394,6 +679,202 @@
       const url = APP_URLS[link.dataset.app];
       if (url) link.href = url;
     });
+
+    /* Intro video: custom controls (native controls stay as a no-JS fallback) */
+    (function () {
+      const frame = document.getElementById("intro-frame");
+      const video = document.getElementById("intro-video");
+      const playBtn = document.getElementById("intro-play");
+      const muteBtn = document.getElementById("intro-mute");
+      const bar = document.getElementById("intro-progress");
+      const fill = document.getElementById("intro-progress-fill");
+      const fsBtn = document.getElementById("intro-fs");
+      const timeEl = document.getElementById("intro-time");
+      if (!frame || !video) return;
+
+      video.controls = false;
+      frame.classList.add("enhanced");
+
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let userPaused = reduceMotion;
+
+      function syncPlay() {
+        const playing = !video.paused;
+        playBtn.setAttribute("aria-pressed", String(playing));
+        playBtn.setAttribute("aria-label", playing ? "Pause video" : "Play video");
+      }
+
+      function syncMute() {
+        const soundOn = !video.muted;
+        muteBtn.setAttribute("aria-pressed", String(soundOn));
+        muteBtn.setAttribute("aria-label", soundOn ? "Mute video" : "Unmute video");
+      }
+
+      function tryPlay() {
+        const p = video.play();
+        if (p && p.catch) p.catch(syncPlay); // autoplay blocked: show the play button
+      }
+
+      function togglePlay() {
+        if (video.paused) { userPaused = false; tryPlay(); }
+        else { userPaused = true; video.pause(); }
+      }
+
+      // Smooth progress bar
+      let raf = 0;
+      function fmt(t) {
+        t = Math.max(0, Math.floor(t || 0));
+        return Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0");
+      }
+      function render() {
+        if (!video.duration) return;
+        const pct = video.currentTime / video.duration;
+        const label = fmt(video.currentTime) + " / " + fmt(video.duration);
+        fill.style.transform = "scaleX(" + pct + ")";
+        bar.setAttribute("aria-valuenow", String(Math.round(pct * 100)));
+        bar.setAttribute("aria-valuetext", label);
+        if (timeEl.textContent !== label) timeEl.textContent = label;
+      }
+      function tick() {
+        render();
+        raf = video.paused ? 0 : requestAnimationFrame(tick);
+      }
+
+      video.addEventListener("play", function () { syncPlay(); wake(); if (!raf) raf = requestAnimationFrame(tick); });
+      video.addEventListener("pause", function () { syncPlay(); wake(); });
+      video.addEventListener("timeupdate", render); // fallback when frames are throttled
+      video.addEventListener("seeked", render);
+      video.addEventListener("loadedmetadata", render);
+      video.addEventListener("volumechange", syncMute);
+      video.addEventListener("click", function () {
+        if (swallowTap) { swallowTap = false; return; } // first tap on a hidden-controls video just reveals them
+        togglePlay();
+      });
+      playBtn.addEventListener("click", togglePlay);
+
+      // Loading shimmer: clear once the first frame is ready (or on error / after a fallback delay)
+      function markReady() { frame.classList.add("ready"); }
+      if (video.readyState >= 2) markReady();
+      video.addEventListener("loadeddata", markReady);
+      video.addEventListener("error", markReady, true);
+      setTimeout(markReady, 12000);
+
+      // Auto-hide controls while playing; any pointer, touch or focus brings them back
+      let idleTimer = 0;
+      let swallowTap = false;
+      function goIdle() {
+        if (!video.paused && !frame.matches(":focus-within")) frame.classList.add("idle");
+      }
+      function wake(delay) {
+        frame.classList.remove("idle");
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(goIdle, delay || 2800);
+      }
+      frame.addEventListener("pointermove", function () { wake(); });
+      frame.addEventListener("pointerdown", function (e) {
+        swallowTap = e.pointerType !== "mouse" && frame.classList.contains("idle");
+        wake();
+      }, true);
+      frame.addEventListener("pointerleave", function (e) {
+        if (e.pointerType === "mouse") { clearTimeout(idleTimer); idleTimer = setTimeout(goIdle, 600); }
+      });
+      frame.addEventListener("focusin", function () { wake(); });
+
+      // Sound hint: one soft gold pulse on the Unmute pill, once per visit
+      let hinted = false;
+      video.addEventListener("playing", maybeHint);
+      function maybeHint() {
+        if (hinted || !video.muted || reduceMotion) return;
+        hinted = true;
+        setTimeout(function () {
+          if (!video.muted) return;
+          wake();
+          muteBtn.classList.add("hint");
+          setTimeout(function () { muteBtn.classList.remove("hint"); }, 1600);
+        }, 1500);
+      }
+
+      // Fullscreen: whole frame (keeps the custom controls); iOS falls back to the native player
+      const reqFs = frame.requestFullscreen || frame.webkitRequestFullscreen;
+      const exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+      function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement; }
+      if (!reqFs && !video.webkitEnterFullscreen) {
+        fsBtn.remove();
+      } else {
+        fsBtn.addEventListener("click", function () {
+          if (fsElement()) { exitFs.call(document); return; }
+          if (reqFs) {
+            const p = reqFs.call(frame);
+            if (p && p.catch) p.catch(function () {});
+          } else {
+            video.webkitEnterFullscreen();
+          }
+        });
+        function syncFs() {
+          const on = fsElement() === frame;
+          fsBtn.setAttribute("aria-pressed", String(on));
+          fsBtn.setAttribute("aria-label", on ? "Exit full screen" : "Full screen");
+          wake();
+        }
+        document.addEventListener("fullscreenchange", syncFs);
+        document.addEventListener("webkitfullscreenchange", syncFs);
+      }
+
+      muteBtn.addEventListener("click", function () {
+        video.muted = !video.muted;
+        if (!video.muted && video.paused) { userPaused = false; tryPlay(); }
+      });
+
+      function seekTo(clientX) {
+        if (!video.duration) return;
+        const r = bar.getBoundingClientRect();
+        const pct = Math.min(Math.max((clientX - r.left) / r.width, 0), 1);
+        video.currentTime = pct * video.duration;
+      }
+      bar.addEventListener("click", function (e) { seekTo(e.clientX); });
+      bar.addEventListener("keydown", function (e) {
+        if (!video.duration) return;
+        if (e.key === "ArrowRight") { video.currentTime = Math.min(video.currentTime + 5, video.duration); e.preventDefault(); }
+        if (e.key === "ArrowLeft")  { video.currentTime = Math.max(video.currentTime - 5, 0); e.preventDefault(); }
+      });
+
+      // Respect reduced motion; pause off-screen to save CPU and battery
+      if (reduceMotion) video.pause();
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) { if (!userPaused && video.paused) tryPlay(); }
+            else if (!video.paused) video.pause();
+          });
+        }, { threshold: 0.25 }).observe(frame);
+      }
+
+      // Reveal the showcase once as it scrolls into view
+      const showcase = frame.closest(".showcase");
+      if (showcase && !reduceMotion && "IntersectionObserver" in window) {
+        showcase.classList.add("reveal");
+        const revealObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              showcase.classList.add("is-visible");
+              revealObserver.disconnect();
+            }
+          });
+        }, { threshold: 0.12 });
+        revealObserver.observe(showcase);
+      }
+
+      // Autoplay may have started before this script ran
+      if (!video.paused) {
+        wake();
+        maybeHint();
+        if (!raf) raf = requestAnimationFrame(tick);
+      }
+
+      render();
+      syncPlay();
+      syncMute();
+    })();
   </script>
 </body>
 </html>
